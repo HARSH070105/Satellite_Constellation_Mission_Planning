@@ -77,12 +77,6 @@ docs/OLD_SIM_REVIEW.md   audit of the original code   matlab_old_try/  the origi
   (`run_tests` compares against `python/results/eval_proposed_*.json`).
 * Not validated against an external propagator (STK/GMAT/SGP4) — secular-J2 circular orbits only. See *Limitations* in the report.
 
-## Publishing to GitHub
-```bash
-git init && git add . && git commit -m "TRISHELL: LEO PNT constellation study"
-git branch -M main
-git remote add origin https://github.com/<you>/<repo>.git && git push -u origin main
-```
 CI (`.github/workflows/ci.yml`) runs the Python tests on every push; the MATLAB job needs a MATLAB-enabled runner/licence.
 
 License: not yet chosen (add a LICENSE file before publishing).

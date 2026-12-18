@@ -14,7 +14,7 @@
 \newcommand{\ours}[1]{\cellcolor{ours}#1}
 \renewcommand{\arraystretch}{1.08}
 \title{\vx: A 250-Satellite LEO PNT Constellation\\\large Mission Planning Report}
-\author{}\date{}
+\author{\small Code, data and figures: \url{https://github.com/HARSH070105/Satellite_Constellation_Mission_Planning}}\date{}
 \begin{document}\maketitle\vspace{-2.2em}
 \begin{abstract}\noindent
 \vx\ is a commercial LEO positioning, navigation and timing constellation of \textbf{250 satellites (222 operational + 28 spares)} in three shells at 1370--1430\,km:
@@ -207,6 +207,8 @@ TRISHELL is best or tied for best on 10 of the 14 metric rows. It loses availabi
 \textbf{Simulated.} Coverage, DOP, accuracy and Doppler over 24\,h and a one-year RAAN-drift check for TRISHELL and for Vyomic 244, Xona 258 and Baseline-200; an altitude sweep (1000--1500\,km) of the same 222 satellites; failure degradation and a spares Monte Carlo; the launch sequence; drag-limited disposal $\Delta V$; an all-pairs close-approach scan; four ISL topologies and a single-beam update schedule.
 \textbf{How.} A first-principles propagator (circular orbits, secular $J_2$ rates, Earth-rotation ECEF), an equal-area user grid with area-weighted statistics, ENU DOP and range-rate Doppler, graph search for the ISL, and a literature-based hybrid-constellation search for the design. Each model was checked against closed-form results (3\,220\,km slant range at 10$^\circ$ and 1250\,km, the sun-synchronous inclination, ergodic mean visibility equal to $N$ times the cap fraction, DOP on a canonical geometry, drag lifetime).
 \textbf{Left out.} Radiation (1000--1500\,km is in the inner proton belt: dose, single-event upsets and shielding mass could move the altitude choice); eclipse, power and thermal design; perturbations other than secular $J_2$ and validation against an external propagator (STK, GMAT, SGP4); the real external debris flux; signal-level effects (multipath, ionosphere, clock and orbit-determination error growth) beyond the $\sigma_{UERE}=1.04$\,m budget; ISL pointing and acquisition; launch-vehicle manifest and cost. \textbf{Assumed, not given:} Vyomic's phasing, Xona's plane split and phasing, failure rates (2/4/8\,\%/yr), 150\,kg satellite mass and $B=50$\,kg/m$^2$, a 14\,dBW EIRP, and the contact and transfer times of the ground-station schedule. These are inputs a detailed design phase would replace.
+
+\textbf{Code and data.} All code (MATLAB primary, Python secondary), figures, result tables, tests and run instructions are in the repository \url{https://github.com/HARSH070105/Satellite_Constellation_Mission_Planning}; \texttt{run\_demo} reproduces the headline numbers and the interactive explorer, and the \texttt{docs/results} CSVs hold every table in this report.
 
 \begin{thebibliography}{9}\small
 \bibitem{walker} J.\,G. Walker, ``Satellite constellations,'' \emph{J. British Interplanetary Society}, 37, 559--571, 1984.
