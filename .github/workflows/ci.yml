@@ -1,0 +1,24 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python-version }}" }
+      - run: pip install -r python/requirements.txt
+      - run: python -m unittest discover -s python/tests -v
+  matlab:
+    # Requires a MATLAB licence for the runner; free for public repositories (see matlab-actions docs).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: matlab-actions/setup-matlab@v2
+        with: { release: latest }
+      - uses: matlab-actions/run-command@v2
+        with:
+          command: cd matlab/tests; ok = run_tests(); assert(ok)
