@@ -38,6 +38,14 @@ Also covered: phased launch plan (India MVP → regional → global → spares),
 orbit-averaged drag integrator, collision-avoidance strategy, RF-ISL study (3 fixed + 1 temporary link, one ground station),
 altitude trade 1000–1500 km, seasonal (RAAN-drift) robustness.
 
+## Web viewer (GitHub Pages)
+
+[`web/`](web) is a static, dependency-free browser version of the explorer: 3D globe with live orbits, skyplot, DOP / Doppler telemetry,
+global satellites-in-view map and a 24 h availability strip, for TRISHELL, Vyomic-244 and Xona-258. The engine
+([`web/js/core.js`](web/js/core.js)) is a JavaScript port of `python/vpnt` and matches it to ~1e-11 (`python3 web/tests/parity.py`).
+Run locally: `cd web && python3 -m http.server` → http://localhost:8000. Deep links: `?c=Xona%20258&lat=51.5&lon=-0.12&mask=15&t=20000&play=1`.
+Deployed by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (repo *Settings → Pages → Source: GitHub Actions*).
+
 ## Quick start
 
 **MATLAB** (R2024b+, no toolboxes — uses base `graph`, `pageinv`):

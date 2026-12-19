@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRISHELL — LEO PNT constellation explorer</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<header>
+  <h1>TRISHELL <span>LEO PNT constellation explorer</span></h1>
+  <a href="https://github.com/HARSH070105/Satellite_Constellation_Mission_Planning" target="_blank" rel="noopener">GitHub ↗</a>
+</header>
+
+<main>
+  <section id="view3d"><div id="gl"></div>
+    <div id="hud"></div>
+    <div id="hint">drag = rotate · wheel = zoom · click globe = move user</div>
+  </section>
+
+  <aside>
+    <div class="card" id="controls">
+      <label>Constellation <select id="constellation"></select></label>
+      <div id="cnote" class="muted"></div>
+      <div id="shells"></div>
+      <div class="row">
+        <label>User location <select id="preset"></select></label>
+      </div>
+      <div class="row two">
+        <label>Lat° <input id="lat" type="number" step="0.5" min="-90" max="90"></label>
+        <label>Lon° <input id="lon" type="number" step="0.5" min="-180" max="180"></label>
+        <label>Mask° <select id="mask"><option>5</option><option selected>10</option><option>12.5</option><option>15</option><option>20</option></select></label>
+      </div>
+      <div class="row checks">
+        <label><input type="checkbox" id="optOrbits" checked> orbits</label>
+        <label><input type="checkbox" id="optLinks" checked> links</label>
+        <label><input type="checkbox" id="optHeat" checked> coverage map</label>
+      </div>
+    </div>
+
+    <div class="card" id="telemetry"></div>
+
+    <div class="card split">
+      <div><h3>Skyplot</h3><canvas id="sky" width="300" height="300"></canvas></div>
+      <div><h3>Satellites in view</h3><div id="satlist"></div></div>
+    </div>
+
+    <div class="card"><h3>Ground view · <span class="muted">visible satellites (colour) · click to set user</span></h3>
+      <canvas id="map" width="720" height="360"></canvas><div id="legend"></div></div>
+
+    <div class="card"><h3>24 h at this location · <span class="muted">satellites in view &amp; PDOP</span></h3>
+      <canvas id="day" width="720" height="170"></canvas><div id="avail" class="muted"></div></div>
+  </aside>
+</main>
+
+<footer id="bar">
+  <button id="play" title="play / pause (space)">▶</button>
+  <input id="time" type="range" min="0" max="86400" step="30" value="0">
+  <span id="clock">00:00:00</span>
+  <label>speed <select id="speed"><option value="60">1 min/s</option><option value="300" selected>5 min/s</option><option value="900">15 min/s</option><option value="3600">1 h/s</option></select></label>
+</footer>
+<script src="js/core.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
