@@ -21,9 +21,14 @@
 
   <aside>
     <div class="card" id="controls">
-      <label>Constellation <select id="constellation"></select></label>
+      <div class="ctitle"><b>Constellations</b><span class="muted">click to add / remove · double-click = only this</span></div>
+      <div id="conlist"></div>
+      <div id="consum"></div>
       <div id="cnote" class="muted"></div>
-      <div id="shells"></div>
+      <div class="row"><label class="file">＋ add your own (JSON) — or drop a file <input id="cfgfile" type="file" accept=".json,application/json" multiple hidden></label>
+        <a href="constellations/README.md" target="_blank" rel="noopener" class="muted">format</a> · <a href="constellations/_template.json" target="_blank" rel="noopener" class="muted">template</a></div>
+      <div id="msg" hidden></div>
+      <details id="shellbox"><summary>Shells <span id="shellcount" class="muted"></span></summary><div id="shells"></div></details>
       <div class="row">
         <label>User location <select id="preset"></select></label>
       </div>
@@ -61,6 +66,7 @@
   <label>speed <select id="speed"><option value="60">1 min/s</option><option value="300" selected>5 min/s</option><option value="900">15 min/s</option><option value="3600">1 h/s</option></select></label>
 </footer>
 <script src="js/core.js"></script>
+<script src="js/current.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

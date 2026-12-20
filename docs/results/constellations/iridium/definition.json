@@ -1,0 +1,15 @@
+{
+  "name": "Iridium (66)",
+  "note": "comms constellation, 780 km; idealised GNSS-like ranging assumed (not a real PNT signal)",
+  "shells": [
+    {
+      "name": "IRIDIUM",
+      "altitude_km": 780,
+      "inclination_deg": 86.4,
+      "planes": 6,
+      "sats_per_plane": 11,
+      "phasing": 2,
+      "raan_span_deg": 180
+    }
+  ]
+}

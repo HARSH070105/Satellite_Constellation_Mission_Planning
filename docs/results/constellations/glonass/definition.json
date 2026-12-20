@@ -1,0 +1,14 @@
+{
+  "name": "GLONASS design (24)",
+  "note": "nominal 24/3/1 Walker",
+  "shells": [
+    {
+      "name": "GLO",
+      "altitude_km": 19130,
+      "inclination_deg": 64.8,
+      "planes": 3,
+      "sats_per_plane": 8,
+      "phasing": 1
+    }
+  ]
+}

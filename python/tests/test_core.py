@@ -110,5 +110,94 @@ class ReferenceResults(unittest.TestCase):
         self.assertEqual(int(X.min()), ref["zones"]["core"]["nvis"]["min"])
 
 
+class TestGnssDefs(unittest.TestCase):
+    def test_combine_specs(self):
+        from vpnt import config
+        name, sh = config.resolve_spec("gps+galileo+beidou")
+        self.assertEqual(len(build(sh)["a"]), 24 + 24 + 30)
+        self.assertEqual(len(build(defs.from_name("gps+navic"))["a"]), 31)
+        with self.assertRaises(config.ConfigError):
+            config.resolve_spec("gps+nonexistent")
+        for bad in ("gps+gps_current", "qzss_7+qzss_11", "proposed+trishell_p2"):      # overlapping variants of one system are rejected
+            with self.assertRaises(config.ConfigError):
+                config.resolve_spec(bad)
+
+    def test_sizes_and_navic_geometry(self):
+        self.assertEqual([len(build(f())["a"]) for f in (defs.gps, defs.galileo, defs.glonass, defs.beidou, defs.navic, defs.qzss, defs.iridium)], [24, 24, 24, 30, 7, 4, 66])
+        # both satellites of a NavIC IGSO track must cross the equator at the SAME longitude (W+u): 55E and 111.75E
+        for sh_ in defs.navic()[1:]:
+            lon = sorted({round((w + u) % 360, 6) for w, u in sh_.custom}); self.assertEqual(lon, [55.0, 111.75])
+        lon = {round((w + u) % 360, 6) for w, u in defs.beidou()[2].custom}; self.assertEqual(lon, {118.0})
+        pos, _ = propagate(build(defs.navic()), np.array([0.0]))                  # NavIC at t=0: every satellite sits over 30E..132E, none on the far side
+        lon_deg = np.degrees(np.arctan2(pos[:, 1, 0], pos[:, 0, 0])) % 360
+        self.assertTrue(np.all((lon_deg > 25) & (lon_deg < 140)), lon_deg)
+
+
+class TestCurrentState(unittest.TestCase):
+    """TLE-derived current-state configs: frame alignment, eccentric propagation, counts."""
+    def test_geo_slots_land_where_they_should(self):
+        # known GEO slots: IRNSS-1C 83E, QZS-3 127E, QZS-6 90.5E -> validates TLE epoch -> engine-frame (GMST) alignment end to end
+        from vpnt import config
+        for slug, nm, lon0 in (("navic", "IRNSS-1C", 83.0), ("qzss", "QZS-3", 127.0), ("qzss", "QZS-6", 90.5)):
+            sh = config.load(config.CURRENT_DIR / f"{slug}.json")[2]; i = [x.name for x in sh].index(nm)
+            p, _ = propagate(build([sh[i]]), np.array([0.0])); lon = np.degrees(np.arctan2(p[0, 1, 0], p[0, 0, 0]))
+            self.assertLess(abs(lon - lon0), 2.0, f"{nm}: {lon:.2f} vs {lon0}")
+
+    def test_counts_and_eccentric_qzo(self):
+        from vpnt import config
+        n = {k: len(build(defs.REGISTRY[k + "_current"]())["a"]) for k in ("gps", "glonass", "galileo", "beidou", "navic", "qzss")}
+        self.assertTrue(all(v >= 5 for v in n.values()), n); self.assertGreaterEqual(n["gps"], 24)
+        el = build(defs.qzss())                                  # eccentric QZO: radius varies +-7.5 %, ground track swings in latitude +-41 deg
+        p, _ = propagate(el, np.arange(0, 86400, 600.)); r = np.linalg.norm(p[1], axis=0)
+        self.assertAlmostEqual(r.max() / r.min(), (1 + 0.075) / (1 - 0.075), places=2)
+        self.assertAlmostEqual(np.degrees(np.arcsin(p[1, 2] / r)).max(), 41.0, places=0)
+
+    def test_web_bundle_matches_data(self):
+        """web/js/current.js is generated from data/current/*.json (python/scripts/import_tle.py) - it must not go stale."""
+        from vpnt import config
+        txt = (config.CURRENT_DIR.parents[1] / "web" / "js" / "current.js").read_text()
+        got = json.loads(txt[txt.index("= ") + 2:].rstrip().rstrip(";"))
+        want = [json.load(open(config.CURRENT_DIR / f"{k}.json")) for k in ("gps", "glonass", "galileo", "beidou", "navic", "qzss")]
+        self.assertEqual(got, want, "run: python python/scripts/import_tle.py")
+
+    def test_planned_qzss_counts(self):
+        self.assertEqual([len(build(f())["a"]) for f in (defs.qzss, defs.qzss_7, defs.qzss_11)], [4, 7, 11])
+
+
+class TestConfigFiles(unittest.TestCase):
+    """JSON constellation configs: a config describing a built-in must reproduce it exactly; bad configs are rejected."""
+    def test_config_reproduces_builtins(self):
+        from vpnt import config
+        gps = {"shells": [{"planes": 6, "sats_per_plane": 4, "altitude_km": 20180, "inclination_deg": 55, "phasing": 1}]}
+        tri = {"shells": [{"planes": 3, "sats_per_plane": 18, "altitude_km": 1430, "inclination_deg": "sso", "raan_span_deg": 180, "ltan_hours": [6, 10, 14]},
+                          {"planes": 8, "sats_per_plane": 16, "altitude_km": 1400, "inclination_deg": 55, "phasing": 3},
+                          {"planes": 4, "sats_per_plane": 10, "altitude_km": 1370, "inclination_deg": 25}]}
+        nav = {"shells": [{"altitude_km": 35786, "inclination_deg": 0, "satellites": [{"raan_deg": 0, "arg_lat_deg": x} for x in (32.5, 83, 131.5)]},
+                          {"altitude_km": 35786, "inclination_deg": 29, "satellites": [{"raan_deg": r, "arg_lat_deg": u} for r, u in ((55, 0), (325, 90), (21.75, 90), (291.75, 180))]}]}
+        for cfg, fn in ((gps, defs.gps), (tri, defs.proposed), (nav, defs.navic)):
+            a, b = build(config.parse(cfg)[2]), build(fn())
+            for k in a:
+                np.testing.assert_allclose(a[k], b[k], atol=1e-12, err_msg=k)
+
+    def test_dump_roundtrip(self):
+        from vpnt import config
+        for f in (defs.proposed, defs.navic, defs.beidou, defs.iridium, defs.xona):
+            a, b = build(f()), build(config.parse(config.dump("x", f()))[2])
+            for k in a:
+                np.testing.assert_allclose(a[k], b[k], atol=1e-12, err_msg=f.__name__ + ":" + k)
+
+    def test_template_loads(self):
+        from vpnt import config
+        self.assertEqual(len(build(config.load(config.CONFIG_DIR / "_template.json")[2])["a"]), 80)
+
+    def test_bad_configs_rejected(self):
+        from vpnt import config
+        for bad in ({}, {"shells": []}, {"shells": [{"planes": 2, "sats_per_plane": 2, "altitude_km": 10, "inclination_deg": 50}]},
+                    {"shells": [{"planes": 2, "sats_per_plane": 2, "altitude_km": 800, "inclination_deg": "sso", "ltan_hours": [6]}]},
+                    {"shells": [{"planes": 2, "sats_per_plane": 2, "altitude_km": 30000, "inclination_deg": "sso"}]}):
+            with self.assertRaises(config.ConfigError):
+                config.parse(bad)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

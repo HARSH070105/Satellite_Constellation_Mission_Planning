@@ -1,0 +1,14 @@
+{
+  "name": "GPS design (24)",
+  "note": "nominal 24-slot 24/6/1 Walker",
+  "shells": [
+    {
+      "name": "GPS",
+      "altitude_km": 20180,
+      "inclination_deg": 55,
+      "planes": 6,
+      "sats_per_plane": 4,
+      "phasing": 1
+    }
+  ]
+}

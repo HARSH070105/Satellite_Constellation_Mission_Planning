@@ -1,19 +1,57 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   python:
+    name: Python engine (${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "${{ matrix.python-version }}" }
+        with: { python-version: "${{ matrix.python-version }}", cache: pip, cache-dependency-path: python/requirements.txt }
       - run: pip install -r python/requirements.txt
-      - run: python -m unittest discover -s python/tests -v
+      - name: Unit tests
+        run: python -m unittest discover -s python/tests -v
+      - name: Constellation configs are valid (template + TLE-derived current-state data)
+        run: python python/scripts/constellations.py validate web/constellations/_template.json data/current/*.json
+      - name: Design / current / planned discrepancy report builds
+        run: python python/scripts/discrepancies.py && git diff --stat
+      - name: Evaluation pipeline smoke test (study_all on two systems)
+        run: python python/scripts/study_all.py --quick --only gps navic
+
+  web:
+    name: Web viewer (syntax, JS<->Python parity, browser smoke test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: python/requirements.txt }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: pip install -r python/requirements.txt
+      - name: JavaScript syntax check
+        run: |
+          for f in web/js/*.js; do cp "$f" "/tmp/$(basename "$f" .js).mjs"; node --check "/tmp/$(basename "$f" .js).mjs" && echo "ok $f"; done
+      - name: JS engine matches Python engine (all built-ins + config path)
+        run: python web/tests/parity.py
+        env: { CHROME: google-chrome }
+      - name: Browser smoke test (every built-in loads, user configs accepted / rejected)
+        run: python web/tests/smoke.py
+        env: { CHROME: google-chrome }
+
   matlab:
-    # Requires a MATLAB licence for the runner; free for public repositories (see matlab-actions docs).
+    name: MATLAB engine
+    # Needs a MATLAB licence on the runner (free for public repositories, see matlab-actions docs).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

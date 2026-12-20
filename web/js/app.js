@@ -1,16 +1,17 @@
 import * as THREE from "three";
 import { OrbitControls } from "../vendor/OrbitControls.js";
 
-const { RE, WE, D2R, R2D, CONSTELLATIONS } = VP;
+const { RE, WE, D2R, R2D } = VP;
+const CONFIGS = {};            // name -> {name, note, shells}; filled from constellations/*.json and user-loaded files
 const KM = 1 / 1000;                                   // scene unit = 1000 km
-const SHELL_COLORS = ["#4cc9f0", "#f9c74f", "#f72585", "#90be6d"];
+const SHELL_COLORS = ["#4cc9f0", "#f9c74f", "#f72585", "#90be6d", "#b388ff", "#ff9f43", "#2ee6d6", "#e0e0e0", "#ff6b6b", "#5e81f4", "#c1e1a6", "#d4a5ff"];
 const PRESETS = { Bengaluru: [13.03, 77.57], "New Delhi": [28.61, 77.21], "Port Blair": [11.62, 92.73], Singapore: [1.35, 103.8],
   London: [51.5, -0.12], "New York": [40.7, -74], Sydney: [-33.9, 151.2], "Equator (0°, 0°)": [0, 0], Svalbard: [78.2, 15.6], "South Pole": [-89.9, 0], Custom: null };
 const HEAT = ["#6b1d1d", "#9a3412", "#c2410c", "#d97706", "#3b6fd6", "#3b82f6", "#38a3e8", "#2dbfc4", "#2ccf9a", "#2ad06e", "#3ddc84", "#6ee77a", "#a3f07a"];
 const $ = (id) => document.getElementById(id);
 
 // ------------------------------------------------------------------ state
-const S = { cname: Object.keys(CONSTELLATIONS)[0], enabled: [], lat: 13.03, lon: 77.57, mask: 10, t: 0, playing: false, speed: 300,
+const S = { cname: "", sel: [], enabled: [], lat: 13.03, lon: 77.57, mask: 10, t: 0, playing: false, speed: 300,
             el: null, map: [], opts: { orbits: true, links: true, heat: true }, day: null };
 
 // ------------------------------------------------------------------ land / textures
@@ -84,7 +85,7 @@ function userECEF() { const u = VP.userFrame(S.lat, S.lon).up; return u.map((c) 
 function rebuildScene() {
   const el = S.el;
   const col = new Float32Array(3 * el.N);
-  for (let i = 0; i < el.N; i++) { const c = new THREE.Color(SHELL_COLORS[S.map[el.shell[i]] % 4]); col.set([c.r, c.g, c.b], 3 * i); }
+  for (let i = 0; i < el.N; i++) { const c = new THREE.Color(SHELL_COLORS[S.map[el.shell[i]] % SHELL_COLORS.length]); col.set([c.r, c.g, c.b], 3 * i); }
   satPts.geometry.dispose(); satPts.geometry = new THREE.BufferGeometry();
   satPts.geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(3 * el.N), 3));
   satPts.geometry.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -92,7 +93,7 @@ function rebuildScene() {
   rings = new THREE.Group();
   el.planes.forEach((p) => {
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(3 * 97), 3));
-    rings.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: SHELL_COLORS[S.map[p.shell] % 4], transparent: true, opacity: 0.28 })));
+    rings.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: SHELL_COLORS[S.map[p.shell] % SHELL_COLORS.length], transparent: true, opacity: 0.28 })));
   });
   scene.add(rings);
 }
@@ -116,9 +117,10 @@ function updateScene() {
     el.planes.forEach((p, k) => {
       const O = p.raan0 + p.raanDot * t, co = Math.cos(O), so = Math.sin(O), ci = Math.cos(p.inc), si = Math.sin(p.inc);
       const arr = rings.children[k].geometry.attributes.position.array;
+      const w = p.argp0 + p.argpDot * t, e = p.ecc;
       for (let j = 0; j <= 96; j++) {
-        const u = 2 * Math.PI * j / 96, cu = Math.cos(u), su = Math.sin(u);
-        arr.set(e2t(p.a * (co * cu - so * su * ci), p.a * (so * cu + co * su * ci), p.a * su * si), 3 * j);
+        const nu = 2 * Math.PI * j / 96, u = w + nu, r = p.a * (1 - e * e) / (1 + e * Math.cos(nu)), cu = Math.cos(u), su = Math.sin(u);
+        arr.set(e2t(r * (co * cu - so * su * ci), r * (so * cu + co * su * ci), r * su * si), 3 * j);
       }
       rings.children[k].geometry.attributes.position.needsUpdate = true;
     });
@@ -138,7 +140,7 @@ function drawSky(view) {
   c.setLineDash([3, 3]); c.strokeStyle = "#ff6b6b55"; c.beginPath(); c.arc(cx, cx, R * (90 - S.mask) / 90, 0, 7); c.stroke(); c.setLineDash([]);
   for (const s of view.sats) {
     const r = R * (90 - s.el) / 90, x = cx + r * Math.sin(s.az * D2R), y = cx - r * Math.cos(s.az * D2R);
-    c.beginPath(); c.arc(x, y, 7, 0, 7); c.fillStyle = SHELL_COLORS[S.map[S.el.shell[s.i]] % 4]; c.fill(); c.strokeStyle = "#000"; c.lineWidth = 1; c.stroke();
+    c.beginPath(); c.arc(x, y, 7, 0, 7); c.fillStyle = SHELL_COLORS[S.map[S.el.shell[s.i]] % SHELL_COLORS.length]; c.fill(); c.strokeStyle = "#000"; c.lineWidth = 1; c.stroke();
   }
 }
 
@@ -157,7 +159,7 @@ function drawMap(view, ecef) {
   for (let i = 0; i < N; i++) {
     const x = ecef.pos[3 * i], y = ecef.pos[3 * i + 1], z = ecef.pos[3 * i + 2], r = Math.hypot(x, y, z);
     const px = (Math.atan2(y, x) * R2D + 180) / 360 * W, py = (90 - Math.asin(z / r) * R2D) / 180 * H;
-    c.beginPath(); c.arc(px, py, vis.has(i) ? 3.6 : 2.2, 0, 7); c.fillStyle = vis.has(i) ? "#fff" : SHELL_COLORS[S.map[S.el.shell[i]] % 4]; c.fill();
+    c.beginPath(); c.arc(px, py, vis.has(i) ? 3.6 : 2.2, 0, 7); c.fillStyle = vis.has(i) ? "#fff" : SHELL_COLORS[S.map[S.el.shell[i]] % SHELL_COLORS.length]; c.fill();
     if (vis.has(i)) { c.strokeStyle = "#000"; c.lineWidth = 1; c.stroke(); }
   }
   const ux = (S.lon + 180) / 360 * W, uy = (90 - S.lat) / 180 * H;
@@ -199,23 +201,61 @@ function drawTelemetry(v) {
     + kv("TDOP", fmt(v.tdop)) + kv("max |Doppler| L1", fmt(v.maxDopplerHz / 1e3, 1) + " kHz") + kv("best elevation", fmt(best, 1) + "°");
   const list = [...v.sats].sort((a, b) => b.el - a.el);
   $("satlist").innerHTML = list.map((s) => { const sh = S.el.shells[S.el.shell[s.i]].name;
-    return `<div><span class="dot" style="background:${SHELL_COLORS[S.map[S.el.shell[s.i]] % 4]}"></span>${sh}-${String(s.i).padStart(3, "0")}<span class="e">el ${s.el.toFixed(0)}° az ${s.az.toFixed(0)}°</span></div>`; }).join("") || "<span class='muted'>none above the mask</span>";
+    return `<div><span class="dot" style="background:${SHELL_COLORS[S.map[S.el.shell[s.i]] % SHELL_COLORS.length]}"></span>${sh}-${String(s.i).padStart(3, "0")}<span class="e">el ${s.el.toFixed(0)}° az ${s.az.toFixed(0)}°</span></div>`; }).join("") || "<span class='muted'>none above the mask</span>";
 }
 
 // ------------------------------------------------------------------ UI wiring
-function setConstellation(name) {
-  S.cname = name; const def = CONSTELLATIONS[name], all = def.shells();
-  S.enabled = all.map(() => true); S.allShells = all; $("cnote").textContent = def.note;
-  $("shells").innerHTML = all.map((s, i) => `<label><input type="checkbox" data-i="${i}" checked><span class="dot" style="background:${SHELL_COLORS[i % 4]}"></span>${s.name} — ${s.P}×${s.S} = ${s.P * s.S} sats @ ${s.h} km, ${s.inc == null ? VP.ssoInclinationDeg(s.h).toFixed(1) + "° (sun-sync)" : s.inc + "°"}</label>`).join("");
+function setConstellation(names) {          // names: one or several config names -> combined into one constellation
+  names = (Array.isArray(names) ? names : [names]).filter((n) => CONFIGS[n]);      // an empty selection is allowed
+  const bySys = new Map(); for (const n of names) bySys.set(CONFIGS[n].system || CONFIGS[n].name, n); names = [...bySys.values()];     // at most one variant per system (later wins)
+  S.sel = names; S.cname = names.length ? names.join(" + ") : "no constellation selected";
+  const all = names.flatMap((n) => CONFIGS[n].shells);
+  S.enabled = all.map(() => true); S.allShells = all;
+  const note = !names.length ? "Nothing selected — pick a constellation above (the globe, skyplot and DOP readouts stay empty)." : names.length === 1 ? CONFIGS[names[0]].note : "Combined: one ideal receiver using every satellite with one mask; inter-system clock biases are ignored.";
+  $("cnote").textContent = note; $("cnote").title = note;
+  renderConList();
+  $("shellcount").textContent = `(${all.length})`;
+  $("shells").innerHTML = all.map((s, i) => `<label><input type="checkbox" data-i="${i}" checked><span class="dot" style="background:${SHELL_COLORS[i % SHELL_COLORS.length]}"></span>${s.name} — ${s.custom ? s.custom.length : s.keep ? s.keep.length + ' of ' + s.P + ' planes × ' + s.S + ' = ' + VP.shellCount(s) : s.P + '×' + s.S + ' = ' + s.P * s.S} sats @ ${s.h} km, ${s.inc == null ? VP.ssoInclinationDeg(s.h).toFixed(1) + "° (sun-sync)" : s.inc + "°"}</label>`).join("");
   $("shells").querySelectorAll("input").forEach((cb) => cb.onchange = () => { S.enabled[+cb.dataset.i] = cb.checked; rebuildConstellation(); });
   rebuildConstellation();
+}
+const satCount = (c) => c.shells.reduce((k, s) => k + VP.shellCount(s), 0);
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+function renderConList() {
+  const bySys = {};                                     // group -> system -> [config names]
+  for (const [k, c] of Object.entries(CONFIGS)) { const g = c.group || "Custom (loaded files)", sys = c.system || c.name; ((bySys[g] ||= {})[sys] ||= []).push(k); }
+  const order = ["LEO PNT designs", "Global GNSS (MEO)", "Regional (GEO/IGSO)"], keys = [...order.filter((g) => bySys[g]), ...Object.keys(bySys).filter((g) => !order.includes(g))];
+  const stateRank = (k) => { const s = (CONFIGS[k].state || "").toLowerCase(); return /^(design|proposed|in service)/.test(s) ? 0 : s.startsWith("current") ? 1 : /^(phase|planned)/.test(s) ? 2 : 3; };
+  $("conlist").innerHTML = keys.map((g) => `<div class="grp"><div class="gl">${g}</div>` + Object.entries(bySys[g]).map(([sys, names]) =>
+    `<div class="sysrow"><span class="sysname">${esc(sys)}</span><span class="pills">` + names.sort((x, y) => stateRank(x) - stateRank(y)).map((k) => { const c = CONFIGS[k], on = S.sel.includes(k);
+      const label = c.state ? c.state.replace(/ \(.*\)$/, "") : "on", n = satCount(c);
+      return `<button type="button" class="chip st-${stateRank(k)}${on ? " on" : ""}" data-n="${esc(k)}" aria-pressed="${on}" title="${esc(c.note)}"><span class="nm">${esc(label)}</span><span class="ct">${n}</span></button>`; }).join("") + "</span></div>").join("") + "</div>").join("");
+  $("conlist").querySelectorAll(".chip").forEach((b) => {
+    b.onclick = (e) => { if (e.detail > 1) return;                       // second click of a double-click is handled by ondblclick
+      const k = b.dataset.n, sysOf = (n) => CONFIGS[n].system || CONFIGS[n].name;
+      // one variant per system: design / current / planned of the SAME system describe the same satellites, so selecting one replaces the others (no double counting)
+      const on = S.sel.includes(k) ? S.sel.filter((x) => x !== k) : [...S.sel.filter((x) => sysOf(x) !== sysOf(k)), k]; setConstellation(on); };
+    b.ondblclick = () => setConstellation([b.dataset.n]);
+  });
+  const total = S.sel.reduce((n, k) => n + satCount(CONFIGS[k]), 0), all = Object.keys(CONFIGS), pick = (f) => all.filter((k) => f(CONFIGS[k]));
+  $("consum").innerHTML = `<span class="cnt"><b>${S.sel.length}</b> selected · <b>${total}</b> satellites</span><span class="qs"><a href="#" id="qAll">all design</a><a href="#" id="qCur">all current</a><a href="#" id="qClr">clear</a></span>`;
+  const gnss = (c) => c.group === "Global GNSS (MEO)" || c.group === "Regional (GEO/IGSO)";
+  $("qAll").onclick = (e) => { e.preventDefault(); setConstellation(pick((c) => gnss(c) && /^design/.test(c.state || ""))); };
+  $("qCur").onclick = (e) => { e.preventDefault(); setConstellation(pick((c) => gnss(c) && (c.state || "").startsWith("current"))); };
+  $("qClr").onclick = (e) => { e.preventDefault(); setConstellation([]); };
 }
 function rebuildConstellation() {
   const idx = S.allShells.map((_, i) => i).filter((i) => S.enabled[i]);
   S.map = idx; S.el = VP.build(idx.map((i) => S.allShells[i]));
-  rebuildScene(); S.day = null; dayDirty = true; drawMap.cache = null;
+  rebuildScene(); fitCamera(); S.day = null; dayDirty = true; drawMap.cache = null;
 }
 let dayDirty = true;
+let fitted = 0;
+function fitCamera() {      // frame the outermost orbit (LEO ~ 22 units, GPS/GEO need further out)
+  const want = (S.el.N ? Math.max(...S.el.a) : 7800) * KM * 3.1 * Math.max(1, 1 / camera.aspect), d = camera.position.length();
+  if (d > 0 && (!fitted || Math.abs(d - want) > 0.45 * want)) camera.position.multiplyScalar(want / d);
+  fitted = 1; controls.maxDistance = Math.max(60, want * 1.6);
+}
 
 function setLocation(lat, lon, fromUi) {
   S.lat = Math.max(-90, Math.min(90, lat)); S.lon = ((lon + 540) % 360) - 180;
@@ -224,9 +264,20 @@ function setLocation(lat, lon, fromUi) {
   $("preset").value = m ? m[0] : "Custom"; dayDirty = true;
 }
 
-$("constellation").innerHTML = Object.keys(CONSTELLATIONS).map((k) => `<option>${k}</option>`).join("");
+function showMsg(text, bad) { const m = $("msg"); m.textContent = text; m.className = bad ? "bad" : ""; m.hidden = !text; clearTimeout(showMsg.t); if (text && !bad) showMsg.t = setTimeout(() => (m.hidden = true), 4000); }
+function addConfig(obj, label) {
+  try { const c = VP.fromConfig(obj); let name = c.name; for (let i = 2; CONFIGS[name]; i++) name = `${c.name} (${i})`; CONFIGS[name] = c; return name; }
+  catch (e) { showMsg(`${label}: ${e.message}`, true); return null; }
+}
+async function loadFiles(files) {
+  let last = null;
+  for (const f of files) { let o; try { o = JSON.parse(await f.text()); } catch (e) { showMsg(`${f.name}: not valid JSON (${e.message})`, true); continue; } last = addConfig(o, f.name) || last; }
+  if (last) { setConstellation([...S.sel, last]); showMsg(`loaded '${last}' and added it to the selection`); }
+}
+$("cfgfile").onchange = (e) => { loadFiles([...e.target.files]); e.target.value = ""; };
+addEventListener("dragover", (e) => e.preventDefault());
+addEventListener("drop", (e) => { e.preventDefault(); loadFiles([...e.dataTransfer.files].filter((f) => /\.json$/i.test(f.name))); });
 $("preset").innerHTML = Object.keys(PRESETS).map((k) => `<option>${k}</option>`).join("");
-$("constellation").onchange = (e) => setConstellation(e.target.value);
 $("preset").onchange = (e) => { const p = PRESETS[e.target.value]; if (p) setLocation(...p); };
 $("lat").onchange = $("lon").onchange = () => setLocation(+$("lat").value, +$("lon").value);
 $("mask").onchange = (e) => { S.mask = +e.target.value; dayDirty = true; drawMap.cache = null; };
@@ -253,13 +304,18 @@ renderer.domElement.addEventListener("pointerup", (e) => {
 
 // ------------------------------------------------------------------ main loop
 const params = new URLSearchParams(location.search);
-if (params.get("c") && CONSTELLATIONS[params.get("c")]) $("constellation").value = params.get("c");
-setConstellation($("constellation").value);
+Object.assign(CONFIGS, VP.CONSTELLATIONS);      // built-ins (native definitions in core.js); user JSON files are added on top
+for (const o of window.VP_CURRENT || []) {         // real in-orbit state from the TLE snapshot (data generated by python/scripts/import_tle.py)
+  try { const c = VP.fromConfig(o); c.group = VP.SYSTEM_GROUP[o.system]; c.system = o.system; c.state = `current (${c.shells.reduce((n, x) => n + x.custom.length, 0)})`; CONFIGS[c.name] = c; } catch (e) { showMsg("current-state data: " + e.message, true); }
+}
+if (params.get("config")) { try { addConfig(await (await fetch(params.get("config"))).json(), params.get("config")); } catch (e) { showMsg("config URL: " + e.message, true); } }
+setConstellation(params.get("c") ? params.get("c").split("|") : params.get("config") ? [Object.keys(CONFIGS).pop()] : [Object.keys(CONFIGS)[0]]);
 setLocation(+(params.get("lat") ?? 13.03), +(params.get("lon") ?? 77.57));
 if (params.get("mask")) { S.mask = +params.get("mask"); $("mask").value = params.get("mask"); }
 S.t = +(params.get("t") ?? 0); if (params.get("play") === "1") togglePlay();
 resize();
 { const u = userECEF(), d = ecefToEci(u, WE * S.t), n = Math.hypot(...d); camera.position.set(...e2t(d[0] / n * 22000, d[1] / n * 22000, d[2] / n * 22000 + 9000)); camera.lookAt(0, 0, 0); }
+fitted = 0; fitCamera();
 
 let last = performance.now(), lastUi = 0;
 function frame(now) {

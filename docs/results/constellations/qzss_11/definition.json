@@ -1,0 +1,102 @@
+{
+  "name": "QZSS future (11)",
+  "note": "ILLUSTRATIVE layout of the considered 11-satellite plan",
+  "shells": [
+    {
+      "name": "QZSS-GEO",
+      "altitude_km": 35786.0,
+      "inclination_deg": 0.0,
+      "satellites": [
+        {
+          "raan_deg": 0.0,
+          "arg_lat_deg": 127.0
+        },
+        {
+          "raan_deg": 0.0,
+          "arg_lat_deg": 90.5
+        },
+        {
+          "raan_deg": 0.0,
+          "arg_lat_deg": 185.0
+        }
+      ]
+    },
+    {
+      "name": "QZSS-QZO",
+      "altitude_km": 35786.0,
+      "inclination_deg": 41.0,
+      "satellites": [
+        {
+          "raan_deg": -135.0,
+          "eccentricity": 0.075,
+          "arg_perigee_deg": 270.0,
+          "mean_anomaly_deg": 0.0,
+          "inclination_deg": 41.0
+        },
+        {
+          "raan_deg": -225.0,
+          "eccentricity": 0.075,
+          "arg_perigee_deg": 270.0,
+          "mean_anomaly_deg": 90.0,
+          "inclination_deg": 41.0
+        },
+        {
+          "raan_deg": -315.0,
+          "eccentricity": 0.075,
+          "arg_perigee_deg": 270.0,
+          "mean_anomaly_deg": 180.0,
+          "inclination_deg": 41.0
+        },
+        {
+          "raan_deg": -405.0,
+          "eccentricity": 0.075,
+          "arg_perigee_deg": 270.0,
+          "mean_anomaly_deg": 270.0,
+          "inclination_deg": 41.0
+        }
+      ]
+    },
+    {
+      "name": "QZSS-QZO-90E",
+      "altitude_km": 35786.0,
+      "inclination_deg": 41.0,
+      "satellites": [
+        {
+          "raan_deg": -225.0,
+          "eccentricity": 0.075,
+          "arg_perigee_deg": 270.0,
+          "mean_anomaly_deg": 45.0,
+          "inclination_deg": 41.0
+        },
+        {
+          "raan_deg": -405.0,
+          "eccentricity": 0.075,
+          "arg_perigee_deg": 270.0,
+          "mean_anomaly_deg": 225.0,
+          "inclination_deg": 41.0
+        }
+      ]
+    },
+    {
+      "name": "QZSS-QZO-190E",
+      "altitude_km": 35786.0,
+      "inclination_deg": 41.0,
+      "satellites": [
+        {
+          "raan_deg": -125.0,
+          "eccentricity": 0.075,
+          "arg_perigee_deg": 270.0,
+          "mean_anomaly_deg": 45.0,
+          "inclination_deg": 41.0
+        },
+        {
+          "raan_deg": -305.0,
+          "eccentricity": 0.075,
+          "arg_perigee_deg": 270.0,
+          "mean_anomaly_deg": 225.0,
+          "inclination_deg": 41.0
+        }
+      ]
+    }
+  ]
+}

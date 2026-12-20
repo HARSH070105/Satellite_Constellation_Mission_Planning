@@ -41,10 +41,37 @@ altitude trade 1000–1500 km, seasonal (RAAN-drift) robustness.
 ## Web viewer (GitHub Pages)
 
 [`web/`](web) is a static, dependency-free browser version of the explorer: 3D globe with live orbits, skyplot, DOP / Doppler telemetry,
-global satellites-in-view map and a 24 h availability strip, for TRISHELL, Vyomic-244 and Xona-258. The engine
+global satellites-in-view map and a 24 h availability strip, for TRISHELL, Vyomic-244, Xona-258, GPS (24 nominal) and NavIC/IRNSS (7). The engine
 ([`web/js/core.js`](web/js/core.js)) is a JavaScript port of `python/vpnt` and matches it to ~1e-11 (`python3 web/tests/parity.py`).
 Run locally: `cd web && python3 -m http.server` → http://localhost:8000. Deep links: `?c=Xona%20258&lat=51.5&lon=-0.12&mask=15&t=20000&play=1`.
 Deployed by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (repo *Settings → Pages → Source: GitHub Actions*).
+
+## Design / current / planned — one variant per system
+
+Every real system exists in up to three versions: **design** (idealised nominal slots), **current** (real in-orbit satellites from a CelesTrak TLE snapshot, [`data/tle`](data/tle), regenerate with
+`python python/scripts/import_tle.py --fetch`) and **planned / future** (announced expansions, illustrative slot layouts; TRISHELL has its staged deployment phases 1–4). They overlap, so only **one
+variant per system** can be selected (web) or combined (`+` in Python/MATLAB); the disagreements between them are listed in
+[`docs/results/DISCREPANCIES.md`](docs/results/DISCREPANCIES.md) (e.g. NavIC's real slots differ from the nominal design, QZSS-6 already belongs to the planned 7-satellite layout).
+Eccentric orbits (QZSS QZO, two Galileo launch-anomaly satellites) are modelled properly in all three engines.
+
+## All constellations compared
+
+Every built-in system — TRISHELL, Vyomic 244, Xona 258, GPS, Galileo, GLONASS, BeiDou-3, NavIC, QZSS, Iridium — is evaluated and written to its own folder
+under [`docs/results/constellations/`](docs/results/constellations) (definition as a ready-to-edit config JSON, metrics, latitude profile, coverage maps).
+The comparative study with tables and figure is [`docs/results/COMPARISON.md`](docs/results/COMPARISON.md); regenerate with `python python/scripts/study_all.py`.
+In the web viewer, pick any combination of systems (they are evaluated together as one ideal receiver); in Python/MATLAB join names with `+` (`gps+galileo+beidou`).
+
+## Run any constellation from a config file
+
+One JSON file describes a constellation (Walker shells and/or explicit satellites; format and template in
+[`web/constellations/`](web/constellations/README.md)). The same file works in all three tools:
+
+```bash
+python python/scripts/run_config.py my.json              # Python: coverage / DOP / availability table + CSV
+matlab -batch "run_config('my.json')"                    # MATLAB (run_config('folder') for several)
+# web viewer: drop my.json onto the page,
+```
+TRISHELL, Vyomic 244, Xona 258, GPS (24 nominal) and NavIC/IRNSS (7) stay built in (native definitions in all three tools); config files are for adding others. The tests check that a config describing a built-in reproduces it exactly.
 
 ## Quick start
 

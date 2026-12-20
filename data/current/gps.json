@@ -1,0 +1,272 @@
+{
+ "name": "GPS \u2014 current (32 in orbit)",
+ "system": "GPS",
+ "state": "current",
+ "snapshot_utc": "2026-12-19 13:50 UTC",
+ "note": "32 satellites from the CelesTrak TLE snapshot of 2026-12-19 (positions propagated to 2026-12-19 13:50 UTC = simulation t=0). Satellite health is NOT verified \u2014 treat as 'in orbit', not 'usable'.",
+ "shells": [
+  {
+   "name": "GPS",
+   "altitude_km": 20182.2,
+   "inclination_deg": 55.03,
+   "satellites": [
+    {
+     "raan_deg": 272.0938,
+     "eccentricity": 0.011301,
+     "arg_perigee_deg": 305.7433,
+     "mean_anomaly_deg": 275.6016,
+     "altitude_km": 20182.58,
+     "inclination_deg": 54.8204
+    },
+    {
+     "raan_deg": 271.8976,
+     "eccentricity": 0.015464,
+     "arg_perigee_deg": 54.9562,
+     "mean_anomaly_deg": 300.4527,
+     "altitude_km": 20183.36,
+     "inclination_deg": 54.8492
+    },
+    {
+     "raan_deg": 332.4675,
+     "eccentricity": 0.011955,
+     "arg_perigee_deg": 178.4793,
+     "mean_anomaly_deg": 336.6756,
+     "altitude_km": 20181.66,
+     "inclination_deg": 54.6859
+    },
+    {
+     "raan_deg": 21.696,
+     "eccentricity": 0.017592,
+     "arg_perigee_deg": 322.2003,
+     "mean_anomaly_deg": 253.463,
+     "altitude_km": 20182.2,
+     "inclination_deg": 55.0162
+    },
+    {
+     "raan_deg": 329.9687,
+     "eccentricity": 0.012696,
+     "arg_perigee_deg": 300.4058,
+     "mean_anomaly_deg": 239.1276,
+     "altitude_km": 20183.14,
+     "inclination_deg": 54.738
+    },
+    {
+     "raan_deg": 208.2577,
+     "eccentricity": 0.010969,
+     "arg_perigee_deg": 59.879,
+     "mean_anomaly_deg": 22.3936,
+     "altitude_km": 20182.39,
+     "inclination_deg": 54.7318
+    },
+    {
+     "raan_deg": 270.9513,
+     "eccentricity": 0.008853,
+     "arg_perigee_deg": 91.5296,
+     "mean_anomaly_deg": 50.9811,
+     "altitude_km": 20183.18,
+     "inclination_deg": 54.9067
+    },
+    {
+     "raan_deg": 136.7233,
+     "eccentricity": 0.016697,
+     "arg_perigee_deg": 91.0101,
+     "mean_anomaly_deg": 184.1774,
+     "altitude_km": 20181.47,
+     "inclination_deg": 54.2426
+    },
+    {
+     "raan_deg": 330.9722,
+     "eccentricity": 0.003557,
+     "arg_perigee_deg": 168.694,
+     "mean_anomaly_deg": 233.1888,
+     "altitude_km": 20181.64,
+     "inclination_deg": 54.894
+    },
+    {
+     "raan_deg": 206.8001,
+     "eccentricity": 0.021404,
+     "arg_perigee_deg": 249.4595,
+     "mean_anomaly_deg": 82.1621,
+     "altitude_km": 20182.82,
+     "inclination_deg": 54.5228
+    },
+    {
+     "raan_deg": 84.4719,
+     "eccentricity": 0.004833,
+     "arg_perigee_deg": 86.0482,
+     "mean_anomaly_deg": 263.8953,
+     "altitude_km": 20181.54,
+     "inclination_deg": 56.3097
+    },
+    {
+     "raan_deg": 265.3867,
+     "eccentricity": 0.011891,
+     "arg_perigee_deg": 56.9237,
+     "mean_anomaly_deg": 51.5185,
+     "altitude_km": 20182.99,
+     "inclination_deg": 54.2456
+    },
+    {
+     "raan_deg": 200.2822,
+     "eccentricity": 0.018931,
+     "arg_perigee_deg": 69.1505,
+     "mean_anomaly_deg": 139.2257,
+     "altitude_km": 20182.7,
+     "inclination_deg": 53.6209
+    },
+    {
+     "raan_deg": 325.6961,
+     "eccentricity": 0.014741,
+     "arg_perigee_deg": 51.8369,
+     "mean_anomaly_deg": 253.0855,
+     "altitude_km": 20182.28,
+     "inclination_deg": 54.3709
+    },
+    {
+     "raan_deg": 206.0372,
+     "eccentricity": 0.00849,
+     "arg_perigee_deg": 232.2731,
+     "mean_anomaly_deg": 71.713,
+     "altitude_km": 20181.5,
+     "inclination_deg": 53.6839
+    },
+    {
+     "raan_deg": 28.572,
+     "eccentricity": 0.004307,
+     "arg_perigee_deg": 327.4976,
+     "mean_anomaly_deg": 130.1889,
+     "altitude_km": 20180.83,
+     "inclination_deg": 56.3952
+    },
+    {
+     "raan_deg": 145.3755,
+     "eccentricity": 0.003554,
+     "arg_perigee_deg": 123.0929,
+     "mean_anomaly_deg": 274.7567,
+     "altitude_km": 20181.65,
+     "inclination_deg": 55.4872
+    },
+    {
+     "raan_deg": 88.1169,
+     "eccentricity": 0.006596,
+     "arg_perigee_deg": 73.1736,
+     "mean_anomaly_deg": 54.9869,
+     "altitude_km": 20182.31,
+     "inclination_deg": 57.0996
+    },
+    {
+     "raan_deg": 260.8019,
+     "eccentricity": 0.011766,
+     "arg_perigee_deg": 43.5177,
+     "mean_anomaly_deg": 351.2572,
+     "altitude_km": 20182.08,
+     "inclination_deg": 53.1442
+    },
+    {
+     "raan_deg": 323.7179,
+     "eccentricity": 0.012367,
+     "arg_perigee_deg": 32.3511,
+     "mean_anomaly_deg": 242.3895,
+     "altitude_km": 20181.44,
+     "inclination_deg": 53.8495
+    },
+    {
+     "raan_deg": 87.9727,
+     "eccentricity": 0.011989,
+     "arg_perigee_deg": 233.0523,
+     "mean_anomaly_deg": 2.52,
+     "altitude_km": 20181.94,
+     "inclination_deg": 57.0692
+    },
+    {
+     "raan_deg": 146.4038,
+     "eccentricity": 0.010195,
+     "arg_perigee_deg": 248.5523,
+     "mean_anomaly_deg": 284.716,
+     "altitude_km": 20181.86,
+     "inclination_deg": 55.653
+    },
+    {
+     "raan_deg": 149.1669,
+     "eccentricity": 0.004208,
+     "arg_perigee_deg": 198.6585,
+     "mean_anomaly_deg": 226.4354,
+     "altitude_km": 20181.82,
+     "inclination_deg": 55.8081
+    },
+    {
+     "raan_deg": 28.046,
+     "eccentricity": 0.00674,
+     "arg_perigee_deg": 201.9407,
+     "mean_anomaly_deg": 127.6959,
+     "altitude_km": 20182.8,
+     "inclination_deg": 55.5342
+    },
+    {
+     "raan_deg": 86.0532,
+     "eccentricity": 0.0071,
+     "arg_perigee_deg": 209.0335,
+     "mean_anomaly_deg": 57.5012,
+     "altitude_km": 20181.52,
+     "inclination_deg": 56.7742
+    },
+    {
+     "raan_deg": 267.5551,
+     "eccentricity": 0.007855,
+     "arg_perigee_deg": 208.4217,
+     "mean_anomaly_deg": 36.052,
+     "altitude_km": 20182.16,
+     "inclination_deg": 53.9517
+    },
+    {
+     "raan_deg": 29.2801,
+     "eccentricity": 0.002945,
+     "arg_perigee_deg": 235.4273,
+     "mean_anomaly_deg": 193.1305,
+     "altitude_km": 20182.67,
+     "inclination_deg": 55.073
+    },
+    {
+     "raan_deg": 205.5118,
+     "eccentricity": 0.000565,
+     "arg_perigee_deg": 332.2912,
+     "mean_anomaly_deg": 136.1202,
+     "altitude_km": 20182.75,
+     "inclination_deg": 55.1451
+    },
+    {
+     "raan_deg": 30.9383,
+     "eccentricity": 0.002385,
+     "arg_perigee_deg": 3.4194,
+     "mean_anomaly_deg": 186.5914,
+     "altitude_km": 20182.73,
+     "inclination_deg": 54.7556
+    },
+    {
+     "raan_deg": 87.9749,
+     "eccentricity": 0.001272,
+     "arg_perigee_deg": 331.3271,
+     "mean_anomaly_deg": 44.4034,
+     "altitude_km": 20182.28,
+     "inclination_deg": 55.3451
+    },
+    {
+     "raan_deg": 145.6117,
+     "eccentricity": 0.002257,
+     "arg_perigee_deg": 272.2868,
+     "mean_anomaly_deg": 24.2244,
+     "altitude_km": 20181.98,
+     "inclination_deg": 55.2204
+    },
+    {
+     "raan_deg": 264.7529,
+     "eccentricity": 0.002397,
+     "arg_perigee_deg": 102.6264,
+     "mean_anomaly_deg": 35.8225,
+     "altitude_km": 20182.95,
+     "inclination_deg": 54.943
+    }
+   ]
+  }
+ ]
+}

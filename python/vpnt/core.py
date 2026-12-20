@@ -2,7 +2,7 @@
 
 Conventions: km, s, rad internally; degrees at the API edge.
 Frames: ECI (epoch GMST=0) -> ECEF by Earth rotation angle we*t.
-J2: first-order secular rates (RAAN, arg-lat) for circular orbits.
+J2: first-order secular rates (RAAN, arg. of perigee, mean anomaly). Orbits are circular unless a satellite carries eccentricity (Kepler equation solved).
 """
 from dataclasses import dataclass, field
 import numpy as np
@@ -37,10 +37,13 @@ class Shell:
     raan_off: float = 0.0  # deg
     ltan_hours: list = None    # optional explicit per-plane LTAN (SSO)
     phase_off: float = 0.0     # deg, extra in-plane phase offset (for inter-shell safety)
+    keep: list = None          # optional 0-based plane indices to include (phasing/RAAN spacing still computed for the full P) -> staged deployments
+    custom: list = None        # explicit satellites, one each: (raan_deg, u_deg[, ecc, argp_deg, alt_km, inc_deg]); u = argp + mean anomaly at epoch (circular: arg. of latitude);
+                               # trailing entries default to the shell's own / None. Overrides P,S,F
 
     @property
     def T(self):
-        return self.P * self.S
+        return len(self.custom) if self.custom else self.P * self.S
 
     def inc_deg(self):
         return sso_inclination_deg(self.h) if self.inc is None else self.inc
@@ -54,25 +57,51 @@ def rates(a, inc):
     return raan_dot, u_dot
 
 
+def rates_full(a, inc, e=0.0):
+    """J2 secular rates (raan_dot, argp_dot, M_dot) [rad/s]; for e=0, argp_dot + M_dot equals rates()[1]."""
+    n0 = np.sqrt(MU / a**3); p = a * (1 - e**2); f = 1.5 * J2 * (RE / p) ** 2 * n0; c2 = np.cos(inc) ** 2
+    return -f * np.cos(inc), 0.5 * f * (5 * c2 - 1), n0 + 0.5 * f * np.sqrt(1 - e**2) * (3 * c2 - 1)
+
+
 def build(shells):
     """Return dict of per-satellite element arrays for a list of Shells."""
-    cols = {k: [] for k in ("a", "inc", "raan0", "u0", "shell", "plane", "slot", "raan_dot", "u_dot")}
+    cols = {k: [] for k in ("a", "inc", "raan0", "u0", "shell", "plane", "slot", "raan_dot", "u_dot", "ecc", "argp0", "argp_dot")}
     gplane = 0
     for si, sh in enumerate(shells):
         a = RE + sh.h
         inc = np.radians(sh.inc_deg())
         rd, ud = rates(a, inc)
-        for p in range(sh.P):
+        for p in range(sh.P if not sh.custom else 0):
+            if sh.keep is not None and p not in sh.keep:
+                continue
             if sh.ltan_hours is not None:
                 raan = np.radians((sh.ltan_hours[p] - 12.0) * 15.0)
             else:
                 raan = np.radians(sh.raan_off) + np.radians(sh.raan_span) * p / sh.P
             for s in range(sh.S):
                 u = 2 * np.pi * s / sh.S + 2 * np.pi * sh.F * p / sh.T + np.radians(sh.phase_off)
-                for k, v in zip(cols, (a, inc, raan, u % (2 * np.pi), si, gplane, s, rd, ud)):
+                for k, v in zip(cols, (a, inc, raan, u % (2 * np.pi), si, gplane, s, rd, ud, 0.0, 0.0, 0.0)):
                     cols[k].append(v)
             gplane += 1
+        for ent in (sh.custom or []):
+            raan_d, u_d = ent[0], ent[1]
+            e = ent[2] if len(ent) > 2 and ent[2] is not None else 0.0
+            w = np.radians(ent[3]) if len(ent) > 3 and ent[3] is not None else 0.0
+            a_i = RE + ent[4] if len(ent) > 4 and ent[4] is not None else a
+            inc_i = np.radians(ent[5]) if len(ent) > 5 and ent[5] is not None else inc
+            rd_i, wd_i, md_i = rates_full(a_i, inc_i, e)
+            for k, v in zip(cols, (a_i, inc_i, np.radians(raan_d), np.radians(u_d) % (2 * np.pi), si, gplane, 0, rd_i, wd_i + md_i, e, w, wd_i)):
+                cols[k].append(v)
+            gplane += 1
     return {k: np.asarray(v) for k, v in cols.items()}
+
+
+def kepler(M, e, iters=12):
+    """Eccentric anomaly from mean anomaly (Newton)."""
+    E = M + e * np.sin(M)
+    for _ in range(iters):
+        E = E - (E - e * np.sin(E) - M) / (1 - e * np.cos(E))
+    return E
 
 
 def propagate(el, t):
@@ -81,15 +110,21 @@ def propagate(el, t):
     a = el["a"][:, None]; inc = el["inc"][:, None]
     O = el["raan0"][:, None] + el["raan_dot"][:, None] * t
     u = el["u0"][:, None] + el["u_dot"][:, None] * t
+    ecc = el.get("ecc")
+    if ecc is None or not np.any(ecc):                       # circular fast path (u = arg. of latitude)
+        r = a; vr = 0.0; vt = a * el["u_dot"][:, None]
+    else:                                                    # Keplerian ellipse, J2-secular drift of Omega, omega, M
+        e = ecc[:, None]; w = el["argp0"][:, None] + el["argp_dot"][:, None] * t
+        M = u - w; E = kepler(M, e)
+        nu = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(E / 2), np.sqrt(1 - e) * np.cos(E / 2))
+        r = a * (1 - e * np.cos(E)); sp = np.sqrt(MU / (a * (1 - e**2)))
+        vr, vt = sp * e * np.sin(nu), sp * (1 + e * np.cos(nu)); u = w + nu
     co, so, cu, su = np.cos(O), np.sin(O), np.cos(u), np.sin(u)
     ci, si = np.cos(inc), np.sin(inc)
-    x = a * (co * cu - so * su * ci)
-    y = a * (so * cu + co * su * ci)
-    z = a * su * si
-    vm = a * el["u_dot"][:, None]
-    vx = vm * (-co * su - so * cu * ci)
-    vy = vm * (-so * su + co * cu * ci)
-    vz = vm * cu * si
+    rx, ry, rz = co * cu - so * su * ci, so * cu + co * su * ci, su * si             # radial unit vector
+    tx, ty, tz = -co * su - so * cu * ci, -so * su + co * cu * ci, cu * si           # transverse unit vector
+    x, y, z = r * rx, r * ry, r * rz
+    vx, vy, vz = vr * rx + vt * tx, vr * ry + vt * ty, vr * rz + vt * tz
     g = WE * t
     cg, sg = np.cos(g), np.sin(g)
     xe, ye = x * cg + y * sg, -x * sg + y * cg

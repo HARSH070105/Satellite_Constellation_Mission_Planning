@@ -22,3 +22,7 @@ docs/report/*.synctex.gz
 .DS_Store
 .vscode/
 .idea/
+
+# outputs of run_config (user constellations)
+docs/results/config_*.csv
+python/results/config_*.csv

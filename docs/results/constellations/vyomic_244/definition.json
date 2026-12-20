@@ -1,0 +1,22 @@
+{
+  "name": "Vyomic 244",
+  "note": "10x10 @38\u00b0 + 12x12 @65\u00b0, 1250 km; inclinations given, phasing F=1 ASSUMED",
+  "shells": [
+    {
+      "name": "VYO-A",
+      "altitude_km": 1250,
+      "inclination_deg": 38,
+      "planes": 10,
+      "sats_per_plane": 10,
+      "phasing": 1
+    },
+    {
+      "name": "VYO-B",
+      "altitude_km": 1250,
+      "inclination_deg": 65,
+      "planes": 12,
+      "sats_per_plane": 12,
+      "phasing": 1
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+ "name": "QZSS \u2014 current (5 in orbit)",
+ "system": "QZSS",
+ "state": "current",
+ "snapshot_utc": "2026-12-19 13:50 UTC",
+ "note": "5 satellites from the CelesTrak TLE snapshot of 2026-12-19 (positions propagated to 2026-12-19 13:50 UTC = simulation t=0). Satellite health is NOT verified \u2014 each satellite is its own shell: switch off the ones that are not usable.",
+ "shells": [
+  {
+   "name": "QZS-2",
+   "altitude_km": 35781.82,
+   "inclination_deg": 39.1488,
+   "satellites": [
+    {
+     "raan_deg": 304.705,
+     "eccentricity": 0.075585,
+     "arg_perigee_deg": 269.586,
+     "mean_anomaly_deg": 290.8211,
+     "altitude_km": 35781.82,
+     "inclination_deg": 39.1488
+    }
+   ]
+  },
+  {
+   "name": "QZS-3",
+   "altitude_km": 35787.08,
+   "inclination_deg": 0.071,
+   "satellites": [
+    {
+     "raan_deg": 201.037,
+     "eccentricity": 0.000217,
+     "arg_perigee_deg": 128.7189,
+     "mean_anomaly_deg": 157.2997,
+     "altitude_km": 35787.08,
+     "inclination_deg": 0.071
+    }
+   ]
+  },
+  {
+   "name": "QZS-4",
+   "altitude_km": 35793.7,
+   "inclination_deg": 39.986,
+   "satellites": [
+    {
+     "raan_deg": 45.394,
+     "eccentricity": 0.07502,
+     "arg_perigee_deg": 271.8833,
+     "mean_anomaly_deg": 178.4049,
+     "altitude_km": 35793.7,
+     "inclination_deg": 39.986
+    }
+   ]
+  },
+  {
+   "name": "QZS-1R",
+   "altitude_km": 35791.37,
+   "inclination_deg": 37.8464,
+   "satellites": [
+    {
+     "raan_deg": 141.1437,
+     "eccentricity": 0.075531,
+     "arg_perigee_deg": 271.5459,
+     "mean_anomaly_deg": 80.5844,
+     "altitude_km": 35791.37,
+     "inclination_deg": 37.8464
+    }
+   ]
+  },
+  {
+   "name": "QZS-6",
+   "altitude_km": 35786.27,
+   "inclination_deg": 0.0533,
+   "satellites": [
+    {
+     "raan_deg": 348.2159,
+     "eccentricity": 0.000247,
+     "arg_perigee_deg": 342.2944,
+     "mean_anomaly_deg": 120.0097,
+     "altitude_km": 35786.27,
+     "inclination_deg": 0.0533
+    }
+   ]
+  }
+ ]
+}

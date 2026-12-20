@@ -1,0 +1,26 @@
+{
+  "name": "TRISHELL phase 1 MVP",
+  "note": "staged deployment: LOW x4 + MID x2 planes (72 sats)",
+  "shells": [
+    {
+      "name": "MID",
+      "altitude_km": 1400,
+      "inclination_deg": 55,
+      "planes": 8,
+      "sats_per_plane": 16,
+      "phasing": 3,
+      "plane_indices": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "LOW",
+      "altitude_km": 1370,
+      "inclination_deg": 25,
+      "planes": 4,
+      "sats_per_plane": 10,
+      "phasing": 1
+    }
+  ]
+}

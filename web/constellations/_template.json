@@ -1,0 +1,45 @@
+{
+  "name": "My constellation",
+  "note": "free text shown in the viewer. Copy this file, edit, drop it in the viewer (or into web/constellations/ and run: python python/scripts/constellations.py index)",
+  "shells": [
+    {
+      "name": "walker-shell",
+      "planes": 6,
+      "sats_per_plane": 8,
+      "altitude_km": 1200,
+      "inclination_deg": 60,
+      "phasing": 1,
+      "raan_span_deg": 360,
+      "raan_offset_deg": 0,
+      "phase_offset_deg": 0
+    },
+    {
+      "name": "sun-sync-shell",
+      "planes": 3,
+      "sats_per_plane": 10,
+      "altitude_km": 800,
+      "inclination_deg": "sso",
+      "raan_span_deg": 180,
+      "ltan_hours": [
+        6,
+        10,
+        14
+      ]
+    },
+    {
+      "name": "explicit-sats",
+      "altitude_km": 20000,
+      "inclination_deg": 45,
+      "satellites": [
+        {
+          "raan_deg": 0,
+          "arg_lat_deg": 0
+        },
+        {
+          "raan_deg": 120,
+          "arg_lat_deg": 90
+        }
+      ]
+    }
+  ]
+}

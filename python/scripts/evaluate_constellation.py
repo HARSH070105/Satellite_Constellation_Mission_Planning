@@ -58,7 +58,7 @@ for h in range(24):
     n = r["nvis"][:len(lat), sl]; tp.append(dict(hour=h, nmean=float(n.mean()), nmin=int(n.min())))
 out["time_profile"] = tp
 out["runtime_s"] = time.time()-t0
-tag = f"{name.replace(':','_')}{'' if inc is None else int(inc)}_{int(mask)}"
+tag = f"{Path(name).stem.replace(':','_')}{'' if inc is None else int(inc)}_{int(mask)}"
 json.dump(out, open(RES/f"eval_{tag}.json", "w"), indent=1)
 np.savez_compressed(RES/f"maps_{tag}.npz", lat=LA, lon=LO, w=W, nvis_mean=r["nvis"].mean(1), nvis_min=r["nvis"].min(1),
                     pdop_p95=np.nanpercentile(r["pdop"], 95, axis=1), maxdop_max=np.nanmax(r["maxdop"], axis=1))

@@ -10,7 +10,17 @@ from .core import RE, build, evaluate, propagate, user_frame
 
 LOCATIONS = {"Bengaluru": (13.03, 77.57), "New Delhi": (28.61, 77.21), "Port Blair": (11.62, 92.73), "London": (51.5, -0.12),
              "Equator (0,0)": (0.0, 0.0), "Svalbard": (78.2, 15.6), "South Pole": (-89.9, 0.0), "Singapore": (1.35, 103.8)}
-CONSTELLATIONS = {"TRISHELL": defs.proposed, "Xona 258": defs.xona, "Vyomic 244": defs.vyomic_244}
+CONSTELLATIONS = {"TRISHELL": defs.proposed, "Xona 258": defs.xona, "Vyomic 244": defs.vyomic_244, "GPS 24": defs.gps, "NavIC 7": defs.navic,
+                  "Galileo 24": defs.galileo, "GLONASS 24": defs.glonass, "BeiDou-3 30": defs.beidou,
+                  "QZSS 4 (circular approx.)": defs.qzss, "Iridium 66": defs.iridium}
+
+
+def add_config(path):
+    """Register a config file (see web/constellations/README.md) in the explorer's constellation list."""
+    from . import config
+    name, _, shells = config.load(path)
+    CONSTELLATIONS[name] = lambda: shells
+    return name
 
 
 def frame_data(el, t, lat, lon, mask):
@@ -81,10 +91,12 @@ def run(snapshot=None, constellation="TRISHELL", location="Bengaluru", mask=10.0
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--snapshot"); ap.add_argument("--constellation", default="TRISHELL", choices=list(CONSTELLATIONS))
+    ap.add_argument("--snapshot"); ap.add_argument("--constellation")
     ap.add_argument("--location", default="Bengaluru", choices=list(LOCATIONS)); ap.add_argument("--mask", type=float, default=10.0)
-    ap.add_argument("--time", type=float, default=0.0)
-    a = ap.parse_args(); run(a.snapshot, a.constellation, a.location, a.mask, a.time)
+    ap.add_argument("--time", type=float, default=0.0); ap.add_argument("--config", action="append", default=[], help="constellation JSON file (repeatable)")
+    ap.set_defaults(constellation=None)
+    a = ap.parse_args(); names = [add_config(c) for c in a.config]
+    run(a.snapshot, a.constellation or (names[0] if names else "TRISHELL"), a.location, a.mask, a.time)
 
 
 if __name__ == "__main__":

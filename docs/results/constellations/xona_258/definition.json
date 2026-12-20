@@ -1,0 +1,23 @@
+{
+  "name": "Xona 258",
+  "note": "12 planes @53\u00b0 + 6 @97\u00b0, 1080 km; sats/plane (14, 15) ASSUMED to total 258",
+  "shells": [
+    {
+      "name": "XONA-MID",
+      "altitude_km": 1080,
+      "inclination_deg": 53,
+      "planes": 12,
+      "sats_per_plane": 14,
+      "phasing": 1
+    },
+    {
+      "name": "XONA-POL",
+      "altitude_km": 1080,
+      "inclination_deg": 97,
+      "planes": 6,
+      "sats_per_plane": 15,
+      "phasing": 1,
+      "raan_span_deg": 180
+    }
+  ]
+}

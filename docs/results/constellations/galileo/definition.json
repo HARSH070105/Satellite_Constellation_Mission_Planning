@@ -1,0 +1,14 @@
+{
+  "name": "Galileo design (24)",
+  "note": "nominal 24/3/1 Walker (30 planned incl. spares)",
+  "shells": [
+    {
+      "name": "GAL",
+      "altitude_km": 23222,
+      "inclination_deg": 56,
+      "planes": 3,
+      "sats_per_plane": 8,
+      "phasing": 1
+    }
+  ]
+}

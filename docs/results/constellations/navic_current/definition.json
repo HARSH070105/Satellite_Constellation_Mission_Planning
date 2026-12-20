@@ -1,0 +1,111 @@
+{
+  "name": "NavIC current (7 in orbit)",
+  "note": "all NavIC objects in orbit; only ~3-4 are reported active, so this OVER-states what is usable",
+  "shells": [
+    {
+      "name": "IRNSS-1A",
+      "altitude_km": 35784.17,
+      "inclination_deg": 36.1215,
+      "satellites": [
+        {
+          "raan_deg": 125.5204,
+          "eccentricity": 0.002197,
+          "arg_perigee_deg": 188.7287,
+          "mean_anomaly_deg": 101.04050000000001,
+          "altitude_km": 35784.17,
+          "inclination_deg": 36.1215
+        }
+      ]
+    },
+    {
+      "name": "IRNSS-1B",
+      "altitude_km": 35785.19,
+      "inclination_deg": 29.0636,
+      "satellites": [
+        {
+          "raan_deg": 301.5978,
+          "eccentricity": 0.001758,
+          "arg_perigee_deg": 184.4022,
+          "mean_anomaly_deg": 289.4756,
+          "altitude_km": 35785.19,
+          "inclination_deg": 29.0636
+        }
+      ]
+    },
+    {
+      "name": "IRNSS-1C",
+      "altitude_km": 35786.66,
+      "inclination_deg": 6.9879,
+      "satellites": [
+        {
+          "raan_deg": 149.7229,
+          "eccentricity": 0.001773,
+          "arg_perigee_deg": 4.5101,
+          "mean_anomaly_deg": 288.7748,
+          "altitude_km": 35786.66,
+          "inclination_deg": 6.9879
+        }
+      ]
+    },
+    {
+      "name": "IRNSS-1E",
+      "altitude_km": 35786.82,
+      "inclination_deg": 33.634,
+      "satellites": [
+        {
+          "raan_deg": 121.3698,
+          "eccentricity": 0.002062,
+          "arg_perigee_deg": 190.0959,
+          "mean_anomaly_deg": 160.29210000000003,
+          "altitude_km": 35786.82,
+          "inclination_deg": 33.634
+        }
+      ]
+    },
+    {
+      "name": "IRNSS-1G",
+      "altitude_km": 36550.7,
+      "inclination_deg": 5.3432,
+      "satellites": [
+        {
+          "raan_deg": 158.0123,
+          "eccentricity": 0.000282,
+          "arg_perigee_deg": 356.1759,
+          "mean_anomaly_deg": 249.35129999999998,
+          "altitude_km": 36550.7,
+          "inclination_deg": 5.3432
+        }
+      ]
+    },
+    {
+      "name": "IRNSS-1I",
+      "altitude_km": 35784.94,
+      "inclination_deg": 28.7717,
+      "satellites": [
+        {
+          "raan_deg": 135.6151,
+          "eccentricity": 0.002176,
+          "arg_perigee_deg": 184.5885,
+          "mean_anomaly_deg": 94.86899999999997,
+          "altitude_km": 35784.94,
+          "inclination_deg": 28.7717
+        }
+      ]
+    },
+    {
+      "name": "NVS-01",
+      "altitude_km": 35785.46,
+      "inclination_deg": 1.7434,
+      "satellites": [
+        {
+          "raan_deg": 299.1356,
+          "eccentricity": 0.000949,
+          "arg_perigee_deg": 35.6124,
+          "mean_anomaly_deg": 154.7269,
+          "altitude_km": 35785.46,
+          "inclination_deg": 1.7434
+        }
+      ]
+    }
+  ]
+}

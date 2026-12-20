@@ -1,0 +1,36 @@
+{
+  "name": "TRISHELL (proposed)",
+  "note": "222 operational (+28 spares not modelled); 3 shells 1370-1430 km; this study's design",
+  "shells": [
+    {
+      "name": "SSO",
+      "altitude_km": 1430,
+      "inclination_deg": "sso",
+      "planes": 3,
+      "sats_per_plane": 18,
+      "phasing": 1,
+      "raan_span_deg": 180,
+      "ltan_hours": [
+        6,
+        10,
+        14
+      ]
+    },
+    {
+      "name": "MID",
+      "altitude_km": 1400,
+      "inclination_deg": 55,
+      "planes": 8,
+      "sats_per_plane": 16,
+      "phasing": 3
+    },
+    {
+      "name": "LOW",
+      "altitude_km": 1370,
+      "inclination_deg": 25,
+      "planes": 4,
+      "sats_per_plane": 10,
+      "phasing": 1
+    }
+  ]
+}

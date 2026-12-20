@@ -1,0 +1,48 @@
+{
+  "name": "NavIC design (7)",
+  "note": "regional: 3 GEO + 4 IGSO, nominal longitudes",
+  "shells": [
+    {
+      "name": "NavIC-GEO",
+      "altitude_km": 35786.0,
+      "inclination_deg": 0.0,
+      "satellites": [
+        {
+          "raan_deg": 0.0,
+          "arg_lat_deg": 32.5
+        },
+        {
+          "raan_deg": 0.0,
+          "arg_lat_deg": 83.0
+        },
+        {
+          "raan_deg": 0.0,
+          "arg_lat_deg": 131.5
+        }
+      ]
+    },
+    {
+      "name": "NavIC-IGSO",
+      "altitude_km": 35786.0,
+      "inclination_deg": 29.0,
+      "satellites": [
+        {
+          "raan_deg": 55.0,
+          "arg_lat_deg": 0.0
+        },
+        {
+          "raan_deg": 325.0,
+          "arg_lat_deg": 90.0
+        },
+        {
+          "raan_deg": 21.75,
+          "arg_lat_deg": 90.0
+        },
+        {
+          "raan_deg": 291.75,
+          "arg_lat_deg": 180.0
+        }
+      ]
+    }
+  ]
+}

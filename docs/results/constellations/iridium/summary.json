@@ -1,0 +1,155 @@
+{
+ "name": "Iridium (66)",
+ "slug": "iridium",
+ "scope": "comms constellation, 780 km; idealised GNSS-like ranging assumed (not a real PNT signal)",
+ "system": "Iridium",
+ "state": "in service",
+ "headline_basis": true,
+ "satellites": 66,
+ "shells": [
+  "IRIDIUM"
+ ],
+ "altitudes_km": [
+  780
+ ],
+ "results": {
+  "10": {
+   "core": {
+    "nvis_mean": 1.2673688138166581,
+    "nvis_min": 0,
+    "nvis_p5": 1.0,
+    "pct_time_ge4": 0.013900623587971098,
+    "pdop_p95": 191.98450065125886,
+    "hdop_p95": 14.322846765372962,
+    "availability_pct": 0.0,
+    "worst_point_avail_pct": 0.0,
+    "max_doppler_kHz": 34.29317277928379
+   },
+   "ext": {
+    "nvis_mean": 1.5342395074500486,
+    "nvis_min": 0,
+    "nvis_p5": 1.0,
+    "pct_time_ge4": 3.3361279692640635,
+    "pdop_p95": 48.729149035505074,
+    "hdop_p95": 6.437035931330266,
+    "availability_pct": 1.677111260324708,
+    "worst_point_avail_pct": 0.0,
+    "max_doppler_kHz": 34.29317277928379
+   },
+   "global": {
+    "nvis_mean": 1.73985506890285,
+    "nvis_min": 0,
+    "nvis_p5": 1.0,
+    "pct_time_ge4": 7.729261556355192,
+    "pdop_p95": 21.54900727050234,
+    "hdop_p95": 5.939819159683287,
+    "availability_pct": 5.183018955070633,
+    "worst_point_avail_pct": 0.0,
+    "max_doppler_kHz": 34.29317277928379
+   },
+   "india": {
+    "nvis_mean": 1.2277708333333333,
+    "nvis_min": 0,
+    "nvis_p5": 1.0,
+    "pct_time_ge4": 0.0,
+    "pdop_p95": NaN,
+    "hdop_p95": NaN,
+    "availability_pct": 0.0,
+    "worst_point_avail_pct": 0.0,
+    "max_doppler_kHz": 34.292379893331876
+   },
+   "apac": {
+    "nvis_mean": 1.3178581753256373,
+    "nvis_min": 0,
+    "nvis_p5": 1.0,
+    "pct_time_ge4": 0.01607168833652849,
+    "pdop_p95": 90.33331776793436,
+    "hdop_p95": 6.8133469115085195,
+    "availability_pct": 0.0,
+    "worst_point_avail_pct": 0.0,
+    "max_doppler_kHz": 34.28367705684164
+   },
+   "polar": {
+    "nvis_mean": 5.735320956673511,
+    "nvis_min": 3,
+    "nvis_p5": 3.0,
+    "pct_time_ge4": 93.09544329679383,
+    "pdop_p95": 14.281931158110488,
+    "hdop_p95": 4.69984668590726,
+    "availability_pct": 73.30886750980406,
+    "worst_point_avail_pct": 56.666666666666664,
+    "max_doppler_kHz": 34.234402954047034
+   }
+  },
+  "15": {
+   "core": {
+    "nvis_mean": 0.8849590747665496,
+    "nvis_min": 0,
+    "nvis_p5": 0.0,
+    "pct_time_ge4": 0.0,
+    "pdop_p95": NaN,
+    "hdop_p95": NaN,
+    "availability_pct": 0.0,
+    "worst_point_avail_pct": 0.0,
+    "max_doppler_kHz": 33.63924946427604
+   },
+   "ext": {
+    "nvis_mean": 1.057455763404695,
+    "nvis_min": 0,
+    "nvis_p5": 0.0,
+    "pct_time_ge4": 0.3936895847838127,
+    "pdop_p95": 68.8680774150796,
+    "hdop_p95": 11.161228996207026,
+    "availability_pct": 0.1343716446530386,
+    "worst_point_avail_pct": 0.0,
+    "max_doppler_kHz": 33.63924946427604
+   },
+   "global": {
+    "nvis_mean": 1.2176385679155695,
+    "nvis_min": 0,
+    "nvis_p5": 0.0,
+    "pct_time_ge4": 3.9620367640354597,
+    "pdop_p95": 31.07660535306467,
+    "hdop_p95": 7.3320013294168085,
+    "availability_pct": 2.4568570532008978,
+    "worst_point_avail_pct": 0.0,
+    "max_doppler_kHz": 33.63924946427604
+   },
+   "india": {
+    "nvis_mean": 0.8569375,
+    "nvis_min": 0,
+    "nvis_p5": 0.0,
+    "pct_time_ge4": 0.0,
+    "pdop_p95": NaN,
+    "hdop_p95": NaN,
+    "availability_pct": 0.0,
+    "worst_point_avail_pct": 0.0,
+    "max_doppler_kHz": 33.63843892476058
+   },
+   "apac": {
+    "nvis_mean": 0.9200544333038866,
+    "nvis_min": 0,
+    "nvis_p5": 0.0,
+    "pct_time_ge4": 0.0,
+    "pdop_p95": NaN,
+    "hdop_p95": NaN,
+    "availability_pct": 0.0,
+    "worst_point_avail_pct": 0.0,
+    "max_doppler_kHz": 33.63771551276593
+   },
+   "polar": {
+    "nvis_mean": 4.330267430773058,
+    "nvis_min": 1,
+    "nvis_p5": 2.0,
+    "pct_time_ge4": 73.30119246648621,
+    "pdop_p95": 26.95826906135812,
+    "hdop_p95": 7.08320915154794,
+    "availability_pct": 47.58676433810333,
+    "worst_point_avail_pct": 21.875,
+    "max_doppler_kHz": 33.57033769475952
+   }
+  }
+ },
+ "avail_per_sat_global_10": 0.07853059022834293,
+ "runtime_s": 5.1
+}
